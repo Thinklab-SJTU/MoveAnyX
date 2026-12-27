@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="MoveAnyX is a configurable interface that connects various resources to humanoid task execution and multimodal data generation.">
+<meta name="author" content="MoveAnyX Team">
+<title>MoveAnyX: Any Animation, Any Skeleton, Any Motion, Any Route, Anywhere on Any Backend for Configurable Humanoid Data Generation</title>
+<link rel="icon" type="image/png" sizes="128x128" href="assets/g1-favicon.png"><link rel="stylesheet" href="assets/css/site.css?v=en">
+<link rel="stylesheet" href="assets/css/stage.css?v=3d-only">
+<script defer src="assets/js/site.js?v=3d-only"></script><script defer src="assets/js/research.js"></script>
+</head>
+<body id="top">
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="gallery" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m4 16 5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1"/></symbol>
+<symbol id="paper" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h8"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m8 5-6 7 6 7m8-14 6 7-6 7m-3-17-2 20"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="m5 19 14-14M5 5h14v14"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m4 4 16 16M4 20 20 4"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+</svg>
+<main class="wrap">
+<section id="teaser" aria-labelledby="paper-title">
+<header class="paper-heading">
+<h1 id="paper-title">
+<span class="paper-name">MoveAny<i>X</i><span class="sr">:</span></span>
+<span class="paper-title-text">Any Animation, Any Skeleton, Any Motion, Any Route, Anywhere on Any Backend for Configurable Humanoid Data Generation</span>
+</h1>
+<ul class="paper-authors" aria-label="Authors" role="list">
+<li>MoveAnyX Team</li>
+</ul>
+</header>
+<div class="buttons">
+<a class="btn dark" id="watch" href="#demo"><svg><use href="#gallery"/></svg><span>Demo</span></a>
+<a class="btn" href="#teaser" id="paperLink"><svg><use href="#paper"/></svg><span>Paper</span></a>
+<a class="btn" href="https://github.com/Thinklab-SJTU/MoveAnyX" id="githubLink"><svg><use href="#code"/></svg><span>GitHub</span></a>
+<a class="btn doc" href="docs/index.html"><svg><use href="#book"/></svg><span>Docs</span><svg><use href="#exit"/></svg></a>
+</div>
+<button id="zoom" aria-label="Enlarge the MoveAnyX overview"><img src="assets/teaser.jpg" alt="MoveAnyX workflow showing animation inputs, retargeting, interaction, routes, simulation backends and sensing"></button>
+<div class="abstract" role="region" aria-labelledby="overview-title">
+<h2 id="overview-title">Overview</h2>
+<p>Scaling up data for humanoid tasks requires diverse motions, embodiments, and environments, together with accurate multimodal observations and supervision. Existing animation assets, human motion capture, and robot motion data provide rich motion resources, but generating diverse task executions further requires adapting existing motions to new body structure, interaction objects, and navigation routes. Furthermore, real-world capture can suffer from sensor noise, tracking drift, and pose reconstruction errors, while diverse downstream tasks demand rich sensing modalities and accurate annotations.</p>
+<p>We present <strong>MoveAnyX</strong>, <strong>a configurable interface that connects various resources to humanoid task execution and multimodal data generation</strong>. MoveAnyX unifies heterogeneous motion sources for reuse across humanoid embodiments. Users define tasks through simple programs, and the system translates these abstract specifications into concrete executions by adapting motions to objects and routes while preserving contacts and composing continuous motion. Our sensing interface combines backend capture with additional sensors to provide rich egocentric and exocentric multimodal data and accurate annotations for diverse downstream tasks.</p>
+</div>
+</section>
+
+<section id="studio">
+<div class="sectionhead"><h2>Display</h2></div>
+<div class="desk" inert>
+<div class="knobs">
+<div id="featuredNav"><button type="button" id="previousSource" title="Previous clip">←</button><span id="sourceCount"></span><button type="button" id="nextSource" title="Next clip">→</button></div>
+<label><span>Humanoid</span><select id="bodyPick"></select></label>
+<label><span>Task</span><select id="taskPick"></select></label>
+<label><span>Object</span><select id="objectPick"></select></label>
+<label><span>Clip</span><select id="propPick"></select></label>
+<label><span>Variation</span><select id="routePick"></select></label>
+</div>
+<div class="player" aria-busy="true">
+<div id="viewport">
+<div id="space" tabindex="0" role="region" aria-label="3D scene"></div>
+<div class="modelswitch"><button id="orbit">Orbit</button><button id="follow">Follow</button><button id="overhead">Top</button></div>
+<div class="toggles"><button id="xray">Joints</button><button id="routeLine">Trail</button><button id="full" aria-label="Fullscreen">⛶</button></div>
+
+<div class="phase" role="status">Loading 3D display…</div>
+</div>
+<div class="transport"><button id="go" aria-label="Play / Pause">▶</button><button id="prevFrame" aria-label="Previous frame">❮</button><input id="seek" type="range" min="0" value="0" step="1" aria-label="Frame"><button id="nextFrame" aria-label="Next frame">❯</button><output id="count"></output><select id="speed" aria-label="Speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option></select></div>
+</div>
+</div>
+
+</section>
+
+<section id="demo">
+<div class="sectionhead"><h2>Demo</h2></div>
+<div class="cinema">
+<button type="button" id="demoZoom" class="still-button" aria-label="Enlarge demo screenshot">
+<img id="demoStill" src="assets/stills/demo-1.webp" alt="The same source motions retargeted to different humanoid bodies" loading="lazy" decoding="async"></button>
+<div id="chapters" aria-label="Demo screenshots">
+<button type="button" class="active" aria-controls="demoStill" aria-pressed="true" data-image="assets/stills/demo-1.webp" data-alt="The same source motions retargeted to different humanoid bodies">Motion retargeting</button>
+<button type="button" aria-controls="demoStill" aria-pressed="false" data-image="assets/stills/demo-2.webp" data-alt="SMPL-X and G1 carrying a box around obstacles">Obstacle navigation</button>
+<button type="button" aria-controls="demoStill" aria-pressed="false" data-image="assets/stills/demo-3.webp" data-alt="The carrying task observed across simulation backends">Cross-backend execution</button>
+<button type="button" aria-controls="demoStill" aria-pressed="false" data-image="assets/stills/demo-4.webp" data-alt="Synchronized sensor observations from the carrying task">Multimodal capture</button>
+<button type="button" aria-controls="demoStill" aria-pressed="false" data-image="assets/stills/demo-5.webp" data-alt="Skeleton annotation comparisons for Nymeria recordings and synthetic replay">Skeleton alignment</button>
+<button type="button" aria-controls="demoStill" aria-pressed="false" data-image="assets/stills/demo-6.webp" data-alt="Examples from the HiPHI motion augmentation experiment">EgoControl on EgoPro</button>
+</div>
+</div>
+
+</section>
+<section id="experiments" class="research">
+<div class="sectionhead"><h2>Experiments</h2></div>
+<article class="experiment">
+<h3>More accurate annotations</h3>
+<p>We recreate recorded poses and camera viewpoints from four real-world datasets and compare projected wrist labels against expert annotations. MoveAnyX reduces mean pixel errors across all five annotation settings.</p>
+<div class="experiment-grid">
+<div>
+<div class="research-controls"><strong>Mean wrist error (px) ↓</strong></div>
+<div class="chart-legend"><span><i class="real-swatch"></i> Real</span><span><i class="ours-swatch"></i> MoveAnyX</span></div>
+<div id="wristChart" class="wrist-chart" aria-label="Wrist error comparison"></div>
+</div>
+<div>
+<div class="metric-scroll"><table class="metric-table" aria-label="Wrist annotation error in pixels">
+<thead><tr><th scope="col">Dataset / label</th><th scope="col">Real ↓</th><th scope="col">MoveAnyX ↓</th></tr></thead>
+<tbody>
+<tr><th scope="row">Nymeria / Xsens</th><td>53.16</td><td><strong>6.85</strong></td></tr>
+<tr><th scope="row">Nymeria / MHR</th><td>44.83</td><td><strong>6.85</strong></td></tr>
+<tr><th scope="row">ADT</th><td>32.74</td><td><strong>7.45</strong></td></tr>
+<tr><th scope="row">EgoDex</th><td>13.62</td><td><strong>7.90</strong></td></tr>
+<tr><th scope="row">EgoBody</th><td>6.27</td><td><strong>5.52</strong></td></tr>
+</tbody></table></div>
+<p class="research-note">Pixel error on common valid wrists, using 100 clips per dataset, five frames per clip and three expert annotators.</p>
+</div>
+</div>
+</article>
+<article class="experiment">
+<h3>Zero-shot Ego-centric Video Generation</h3>
+<p>We train EgoControl to generate egocentric video from full-body poses. With the same training budget, adding synthetic Nymeria replay improves all six metrics shown below over training on real data alone. Adding HiPHI motions through MoveAnyX improves each metric further.</p>
+<div class="ego-summary">
+<p class="research-note">Zero-shot evaluation on 300 real EgoPro clips from 64 episodes. No EgoPro videos or motions are used during training.</p>
+<div class="metric-scroll"><table class="metric-table ego-metrics" aria-label="EgoControl zero-shot transfer to EgoPro">
+<thead><tr><th scope="col">Metric</th><th scope="col">Real-only</th><th scope="col">Replay</th><th scope="col">Replay + HiPHI</th></tr></thead>
+<tbody>
+<tr><th scope="row">SSIM ↑</th><td>0.4929</td><td>0.5042</td><td><strong>0.5163</strong></td></tr>
+<tr><th scope="row">PSNR ↑ (dB)</th><td>15.33</td><td>15.98</td><td><strong>16.38</strong></td></tr>
+<tr><th scope="row">LPIPS ↓</th><td>0.4108</td><td>0.3990</td><td><strong>0.3768</strong></td></tr>
+<tr><th scope="row">DreamSim ↓</th><td>0.1493</td><td>0.1427</td><td><strong>0.1297</strong></td></tr>
+<tr><th scope="row">FVD ↓</th><td>34.40</td><td>31.83</td><td><strong>31.31</strong></td></tr>
+<tr><th scope="row">Arm mIoU ↑</th><td>0.5016</td><td>0.5441</td><td><strong>0.5596</strong></td></tr>
+</tbody></table></div>
+</div>
+</article>
+</section>
+<section id="multisensor" class="research">
+<div class="sectionhead"><h2>Multisensor Capture</h2></div>
+<p>Object carrying and push–pull motions produce synchronized egocentric and exocentric RGB, geometry, LiDAR, radar, IMU and GNSS observations.</p>
+<div class="sensor-stills">
+<figure><button class="still-button sensor-zoom" type="button" aria-label="Enlarge carrying screenshot">
+<img src="assets/stills/sensors-1.webp" alt="Synchronized sensor views of carrying the penguin" loading="lazy" decoding="async"></button>
+<figcaption>Carrying</figcaption></figure>
+<figure><button class="still-button sensor-zoom" type="button" aria-label="Enlarge push–pull screenshot">
+<img src="assets/stills/sensors-2.webp" alt="Synchronized sensor views of pushing and pulling" loading="lazy" decoding="async"></button>
+<figcaption>Push–pull</figcaption></figure>
+</div>
+</section>
+</main>
+<footer class="wrap"><a class="logo" href="#top">MoveAny<i>X</i></a><a class="doc" href="docs/index.html">Docs</a><a href="#top">Back to top ↑</a></footer>
+<dialog id="viewer"><div class="dialogbar"><strong id="headline"></strong><button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></div><div id="media"></div></dialog>
+</body></html>
+
+
+
+
