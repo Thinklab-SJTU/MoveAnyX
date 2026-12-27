@@ -1,0 +1,14 @@
+{
+  "g1": {
+    "wrist": ["left_wrist_pitch_link", "right_wrist_pitch_link"],
+    "palm": ["left_hand_palm_link", "right_hand_palm_link"]
+  },
+  "unitree_h2_plus": {
+    "wrist": ["left_wrist_pitch_link", "right_wrist_pitch_link"],
+    "palm": ["left_hand_C_MC", "right_hand_C_MC"]
+  },
+  "agibot_a3_ultra_t3d0": {
+    "wrist": ["left_wrist_pitch_Link", "right_wrist_pitch_Link"],
+    "palm": ["L_palm", "R_palm"]
+  }
+}

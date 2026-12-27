@@ -1,0 +1,12 @@
+{
+  "scope": "Round-trip precision for SPEAR floating-point RPC properties and UFUNCTION results",
+  "base_commit": "0ab245fd3573ebb076ea3929ce4416ccbd6a9267",
+  "files": [
+    {
+      "path": "cpp/unreal_plugins/SpCore/Source/SpCore/UnrealUtils.cpp",
+      "before_sha256": "a2b845da59ef9571cd11374329a9cd8a4803f06fce84c8576a58a2f6e97e74fc",
+      "after_sha256": "63c2840ed9bdbe9495e0b5ee176a4c691759abb6f91339dc224f15951bbd4396"
+    }
+  ],
+  "patch_sha256": "d901bacb8e52a97adedcd47550090d3912b62598fd2f31b465bcefa9e39f8039"
+}

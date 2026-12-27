@@ -1,0 +1,1 @@
+"""Interaction declarations and constraints."""

@@ -1,0 +1,35 @@
+--- a/spear/python_ext/cpp/msgpack_utils.h
++++ b/spear/python_ext/cpp/msgpack_utils.h
+@@ -44,10 +44,11 @@
+         return t;
+     };
+ 
+-    template <>
+-    std::span<uint8_t> to<std::span<uint8_t>>(clmdep_msgpack::object const& object)
++};
++
++template <>
++inline std::span<uint8_t> MsgpackUtils::to<std::span<uint8_t>>(clmdep_msgpack::object const& object)
+     {
+         SP_ASSERT(object.type == clmdep_msgpack::type::BIN);
+         return std::span<uint8_t>(reinterpret_cast<uint8_t*>(const_cast<char*>(object.via.bin.ptr)), object.via.bin.size);
+     }
+-};
+--- a/spear/tools/build_third_party_libs.py
++++ b/spear/tools/build_third_party_libs.py
+@@ -219,13 +219,13 @@
+             spear.log("Executing: ", " ".join(cmd))
+             subprocess.run(cmd, check=True)
+ 
+-            cmd = ["./b2", "headers", f"toolset={boost_toolset}", f'--user-config="{user_config_file}"']
++            cmd = ["./b2", "headers", f"toolset={boost_toolset}", f"--user-config={user_config_file}"]
+             spear.log("Executing: ", " ".join(cmd))
+             subprocess.run(cmd, check=True)
+ 
+             # we don't include -fPIC in cxx_flags for consistency with cmake libraries below, where -fPIC is
+             # added to the compilation process via the CMAKE_POSITION_INDEPENDENT_CODE variable
+-            cmd = f'./b2 -a --with-filesystem --with-test toolset={boost_toolset} --user-config="{user_config_file}" link=static cxxflags="{boost_cxx_flags} -fPIC" {boost_verbose_build_flag}'
++            cmd = f'./b2 -j4 -a --with-filesystem --with-test toolset={boost_toolset} --user-config="{user_config_file}" link=static cxxflags="{boost_cxx_flags} -fPIC" {boost_verbose_build_flag}'
+             spear.log("Executing: ", cmd)
+             subprocess.run(cmd, shell=True, check=True) # need shell=True to handle cxxflags
+ 

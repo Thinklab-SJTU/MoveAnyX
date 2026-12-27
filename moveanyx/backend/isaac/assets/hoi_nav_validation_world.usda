@@ -1,0 +1,83 @@
+#usda 1.0
+(
+    defaultPrim = "HoiNavValidationWorld"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "HoiNavValidationWorld"
+{
+    def DomeLight "Sky"
+    {
+        color3f color = (0.70, 0.82, 1.0)
+        float intensity = 550
+    }
+
+    def DistantLight "Sun"
+    {
+        color3f color = (1.0, 0.92, 0.78)
+        float intensity = 1100
+        float angle = 2
+        double3 xformOp:rotateXYZ = (35, -30, -25)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+
+    def Cube "Ground" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        double size = 2
+        color3f[] primvars:displayColor = [(0.18, 0.22, 0.27)]
+        double3 xformOp:scale = (5.0, 4.0, 0.05)
+        double3 xformOp:translate = (-1.0, 1.0, -0.05)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cylinder "StartMarker"
+    {
+        double radius = 0.16
+        double height = 0.04
+        color3f[] primvars:displayColor = [(0.05, 0.38, 1.0)]
+        double3 xformOp:translate = (-3.5, 2.5, 0.02)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Cylinder "GoalMarker"
+    {
+        double radius = 0.18
+        double height = 0.04
+        color3f[] primvars:displayColor = [(0.05, 0.95, 0.22)]
+        double3 xformOp:translate = (-1, 0, 0.02)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    # Default hoi_nav_demo route, reflected from public UE cm into Isaac m.
+    # Purely visual: this curve has no collision or rigid-body API.
+    def BasisCurves "PlannedRoute"
+    {
+        uniform token type = "linear"
+        uniform token wrap = "nonperiodic"
+        int[] curveVertexCounts = [4]
+        point3f[] points = [(-3.5, 2.5, 0.025), (-1.5, 2.5, 0.025), (-1.5, 0, 0.025), (-1, 0, 0.025)]
+        float[] widths = [0.025, 0.025, 0.025, 0.025]
+        color3f[] primvars:displayColor = [(0.02, 0.75, 1.0)]
+    }
+
+    def Cube "RedNorthMarker"
+    {
+        double size = 1
+        color3f[] primvars:displayColor = [(0.95, 0.10, 0.06)]
+        double3 xformOp:scale = (0.12, 0.12, 0.8)
+        double3 xformOp:translate = (0, 2.4, 0.8)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "YellowSouthMarker"
+    {
+        double size = 1
+        color3f[] primvars:displayColor = [(1.0, 0.72, 0.03)]
+        double3 xformOp:scale = (0.12, 0.12, 0.55)
+        double3 xformOp:translate = (3, -1.8, 0.55)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+}

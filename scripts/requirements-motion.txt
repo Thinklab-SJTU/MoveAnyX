@@ -1,0 +1,5 @@
+smplx>=0.1.28
+torch>=2.0.0
+mujoco>=3.2
+mink
+qpsolvers[daqp]>=4

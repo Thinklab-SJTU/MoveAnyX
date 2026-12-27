@@ -1,0 +1,12 @@
+{
+  "depends_on": "hoi_mesh_sensors.patch",
+  "scope": "Exclude Static/Skeletal/Poseable/Procedural segmentation sidecars from geometric ray and vertex sensors",
+  "files": [
+    {
+      "path": "cpp/unreal_plugins/SpCore/Source/SpCore/MeshProxyComponentManager.h",
+      "before_sha256": "46d96a3b54b21e2146c9b604ec08ea6c0507b981c1fd535398027c0eaafd144d",
+      "after_sha256": "341a181a414631e82e79d349ad19ab69b66bf0e5d588212fec411be4e56cb876"
+    }
+  ],
+  "patch_sha256": "62043213b742a0aeb5e14a370ba41bd4cc1be65bdecebcf5b7f1e470203083d5"
+}

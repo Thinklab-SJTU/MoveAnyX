@@ -1,0 +1,6 @@
+# Install with the normal motion stack and the upstream HOI-Retarget solver environment.
+-r requirements-motion.txt
+numba>=0.60
+libigl>=2.6,<2.7
+trimesh>=4.5
+pycollada>=0.9

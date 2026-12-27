@@ -1,0 +1,50 @@
+{
+    "FileVersion": 3,
+    "Version": 2,
+    "VersionName": "1.1",
+    "FriendlyName": "MoveAnyX",
+    "CreatedBy": "MoveAnyX Team",
+    "Description": "Humanoid navigation, skeletal playback, contacts, sensor mounting and capture.",
+    "Category": "Simulation",
+    "CanContainContent": true,
+    "EnabledByDefault": false,
+    "Modules": [
+        {
+            "Name": "SimCapture",
+            "Type": "Runtime",
+            "LoadingPhase": "Default"
+        },
+        {
+            "Name": "MoveAnyX",
+            "Type": "Runtime",
+            "LoadingPhase": "Default"
+        },
+        {
+            "Name": "EgoLocomotionEditor",
+            "Type": "UncookedOnly",
+            "LoadingPhase": "PreDefault"
+        }
+    ],
+    "Plugins": [
+        {
+            "Name": "ControlRig",
+            "Enabled": true
+        },
+        {
+            "Name": "PoseSearch",
+            "Enabled": true
+        },
+        {
+            "Name": "BlendStack",
+            "Enabled": true
+        },
+        {
+            "Name": "ProceduralMeshComponent",
+            "Enabled": true
+        },
+        {
+            "Name": "IKRig",
+            "Enabled": true
+        }
+    ]
+}

@@ -1,0 +1,26 @@
+--- a/cpp/unreal_plugins/SpCore/Source/SpCore/MeshProxyComponentManager.h
++++ b/cpp/unreal_plugins/SpCore/Source/SpCore/MeshProxyComponentManager.h
+@@ -110,6 +110,7 @@
+ 
+     MeshProxyComponentData* registerProxyComponent(UStaticMeshComponent* proxy_component, UStaticMeshComponent* component)
+     {
++        proxy_component->ComponentTags.AddUnique(TEXT("WalkAnywhere.SensorProxy"));
+         MeshProxyComponentData* mesh_proxy_component_data = createMeshProxyComponentData();
+ 
+         bool new_visibility;
+@@ -167,6 +168,7 @@
+ 
+     MeshProxyComponentData* registerProxyComponent(USkeletalMeshComponent* proxy_component, USkeletalMeshComponent* component)
+     {
++        proxy_component->ComponentTags.AddUnique(TEXT("WalkAnywhere.SensorProxy"));
+         MeshProxyComponentData* mesh_proxy_component_data = createMeshProxyComponentData();
+ 
+         bool new_visibility;
+@@ -307,6 +309,7 @@
+ 
+     void configureDynamicProxy(UPrimitiveComponent* proxy, UPrimitiveComponent* source)
+     {
++        proxy->ComponentTags.AddUnique(TEXT("WalkAnywhere.SensorProxy"));
+         proxy->SetVisibility(false, false);
+         proxy->SetHiddenInGame(false, false);
+         proxy->SetVisibleInSceneCaptureOnly(shouldProxyComponentBeHiddenInViewport(source));

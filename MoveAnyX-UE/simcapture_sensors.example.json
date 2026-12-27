@@ -1,0 +1,9 @@
+[
+  {"type":"rgb","name":"fp","bone":"head","offset_x":0,"offset_y":0,"offset_z":0,"pitch":0,"yaw":0,"roll":0,"fov":90,"width":640,"height":480},
+  {"type":"rgb","name":"tp","offset_x":-300,"offset_y":0,"offset_z":200,"pitch":-15,"yaw":0,"roll":0,"fov":90,"width":640,"height":480},
+  {"type":"depth","name":"fp","bone":"head","offset_x":0,"offset_y":0,"offset_z":0,"pitch":0,"yaw":0,"roll":0,"fov":90,"width":640,"height":480},
+  {"type":"depth","name":"tp","offset_x":-300,"offset_y":0,"offset_z":200,"pitch":-15,"yaw":0,"roll":0,"fov":90,"width":640,"height":480},
+  {"type":"instance","name":"fp","bone":"head","offset_x":0,"offset_y":0,"offset_z":0,"pitch":0,"yaw":0,"roll":0,"fov":90,"width":640,"height":480},
+  {"type":"instance","name":"tp","offset_x":-300,"offset_y":0,"offset_z":200,"pitch":-15,"yaw":0,"roll":0,"fov":90,"width":640,"height":480},
+  {"type":"vertex","name":"world","offset_x":0,"offset_y":0,"offset_z":0,"pitch":0,"yaw":0,"roll":0,"fov":90,"width":640,"height":480}
+]

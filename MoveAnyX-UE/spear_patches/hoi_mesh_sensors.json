@@ -1,0 +1,39 @@
+{
+  "base_commit": "0ab245fd3573ebb076ea3929ce4416ccbd6a9267",
+  "upstream": "https://github.com/spear-sim/spear",
+  "patch_sha256": "87f7bde6789a673a563cfd087a148381d9c37cf6c216ae8b44c6daf252936743",
+  "source_hash_normalization": "UTF-8, LF line endings (Git core.autocrlf may produce CRLF working files)",
+  "scope": "HOI Poseable/Procedural instance adapters only; excludes unrelated pre-existing UE5.8 RHI/Python edits",
+  "files": [
+    {
+      "path": "cpp/unreal_plugins/SpCore/Source/SpCore/MeshProxyComponentManager.h",
+      "base_sha256": "56a16c3edf9ae4b659739012dbd9d04c6832a9c7950477ffe6e804db57655819",
+      "patched_sha256": "46d96a3b54b21e2146c9b604ec08ea6c0507b981c1fd535398027c0eaafd144d"
+    },
+    {
+      "path": "cpp/unreal_plugins/SpCore/Source/SpCore/SpCore.Build.cs",
+      "base_sha256": "a635ba5d5a68c5981a30295430361e31ff61a6f77307f67b0e597ee341d8c128",
+      "patched_sha256": "72bb0b42a0c77087c8de4f11a6ec2139e91f8abf1049c5f60bf6d55befdebce1"
+    },
+    {
+      "path": "cpp/unreal_plugins/SpCore/SpCore.uplugin",
+      "base_sha256": "727cce6ca7201267b218541e044f9a7c8435ed624b17f36814692e8407f86281",
+      "patched_sha256": "058249f241f1d7b9fc60afc7b6cd007595980acafb8bfea107eaacc75ccb91d6"
+    },
+    {
+      "path": "cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpMeshProxyComponentManager.h",
+      "base_sha256": "492cf41cf0b20d68a7131f11ea49651c7a23b99e56c9a007b19abb789fc7edf1",
+      "patched_sha256": "4086cb4f9d2d36e1a537486a730e29bb07aaa97d79e3f8edb08e8aa7e8a4b4b3"
+    },
+    {
+      "path": "cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpUnrealTypes.Build.cs",
+      "base_sha256": "78c090b86ef2ee4e98ba35c89c57717d1bc96cb8d9058058eed86f38e39efe57",
+      "patched_sha256": "94f617229785d89df0fc80ee8b90bb4ee2ecacb6fbeaefa47297a983d72bec3d"
+    },
+    {
+      "path": "cpp/unreal_plugins/SpUnrealTypes/SpUnrealTypes.uplugin",
+      "base_sha256": "2cc9e2df379f9707d708e30aed1543c8f5d5d795d1064bbfcebb7cb85d3b1675",
+      "patched_sha256": "a02b8a244ee2ff8e57c130890bd1f695f000ac9711ae0e283c8c53c172d7d034"
+    }
+  ]
+}

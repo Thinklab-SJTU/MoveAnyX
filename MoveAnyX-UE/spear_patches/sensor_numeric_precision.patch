@@ -1,0 +1,32 @@
+--- a/cpp/unreal_plugins/SpCore/Source/SpCore/UnrealUtils.cpp
++++ b/cpp/unreal_plugins/SpCore/Source/SpCore/UnrealUtils.cpp
+@@ -808,7 +808,19 @@
+     // enumeration of all possible property types. For now, we only handle the property types that have come
+     // up in practice in our experiments.
+ 
+-    if (property_desc.property_->IsA(FBoolProperty::StaticClass()) ||
++    if (property_desc.property_->IsA(FFloatProperty::StaticClass()) ||
++        property_desc.property_->IsA(FDoubleProperty::StaticClass())) {
++
++        // FJsonValueNumber::TryGetString uses fixed decimal precision. That
++        // quantizes GNSS coordinates, small inertial values and sample times.
++        // Emit enough significant digits for a numeric round trip instead.
++        FNumericProperty* numeric_property = static_cast<FNumericProperty*>(property_desc.property_);
++        const double value = numeric_property->GetFloatingPointPropertyValue(property_desc.value_ptr_);
++        const FString formatted = property_desc.property_->IsA(FFloatProperty::StaticClass()) ?
++            FString::Printf(TEXT("%.9g"), value) : FString::Printf(TEXT("%.17g"), value);
++        property_value.value_ = Unreal::toStdString(formatted);
++
++    } else if (property_desc.property_->IsA(FBoolProperty::StaticClass()) ||
+         property_desc.property_->IsA(FIntProperty::StaticClass()) ||
+         property_desc.property_->IsA(FInt8Property::StaticClass()) ||
+         property_desc.property_->IsA(FInt16Property::StaticClass()) ||
+@@ -818,8 +830,6 @@
+         property_desc.property_->IsA(FUInt16Property::StaticClass()) ||
+         property_desc.property_->IsA(FUInt32Property::StaticClass()) ||
+         // no FUInt64Property because it could lose precision when passed through FJsonObjectConverter, which stores integers in a double-backed FJsonValue
+-        property_desc.property_->IsA(FFloatProperty::StaticClass()) ||
+-        property_desc.property_->IsA(FDoubleProperty::StaticClass()) ||
+         property_desc.property_->IsA(FStrProperty::StaticClass()) ||
+         property_desc.property_->IsA(FNameProperty::StaticClass()) ||
+         property_desc.property_->IsA(FByteProperty::StaticClass()) ||

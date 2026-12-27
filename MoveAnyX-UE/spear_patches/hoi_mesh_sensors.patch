@@ -1,0 +1,311 @@
+diff --git a/cpp/unreal_plugins/SpCore/Source/SpCore/MeshProxyComponentManager.h b/cpp/unreal_plugins/SpCore/Source/SpCore/MeshProxyComponentManager.h
+--- a/cpp/unreal_plugins/SpCore/Source/SpCore/MeshProxyComponentManager.h
++++ b/cpp/unreal_plugins/SpCore/Source/SpCore/MeshProxyComponentManager.h
+@@ -11,6 +11,8 @@
+ #include <set>
+ #include <string>
+ 
++#include <Components/PoseableMeshComponent.h>
++#include <ProceduralMeshComponent.h>
+ #include <Components/SkeletalMeshComponent.h>
+ #include <Components/StaticMeshComponent.h>
+ #include <Engine/CollisionProfile.h>        // UCollisionProfile
+@@ -39,6 +41,8 @@
+ struct MeshProxyComponentData
+ {
+     std::set<uint32_t> mesh_proxy_geometry_desc_ids_;
++    TArray<uint32> procedural_section_hashes_;
++    TArray<uint32> dynamic_material_ids_;
+ };
+ 
+ struct MeshProxyGeometryDesc
+@@ -221,6 +225,52 @@
+         return mesh_proxy_component_data;
+     }
+ 
++
++    // These components expose the final displayed geometry, after replay IK.
++    // Their proxies deliberately remain the same type as their source so the
++    // existing registration/destruction bookkeeping can be reused unchanged.
++    MeshProxyComponentData* registerProxyComponent(UPoseableMeshComponent* proxy_component, UPoseableMeshComponent* component)
++    {
++        auto* data = createMeshProxyComponentData();
++        configureDynamicProxy(proxy_component, component);
++        synchronizePoseableProxy(proxy_component, component);
++        synchronizeDynamicMaterials(proxy_component, component, data);
++        proxy_component->SetVisibility(true, false);
++        return data;
++    }
++
++    MeshProxyComponentData* registerProxyComponent(UProceduralMeshComponent* proxy_component, UProceduralMeshComponent* component)
++    {
++        auto* data = createMeshProxyComponentData();
++        configureDynamicProxy(proxy_component, component);
++        synchronizeProceduralProxy(proxy_component, component, data);
++        synchronizeDynamicMaterials(proxy_component, component, data);
++        proxy_component->SetVisibility(true, false);
++        return data;
++    }
++
++    // Also callable immediately before a synchronous camera capture. Actor
++    // ticking alone is insufficient when a paused replay pose changes by RPC.
++    void synchronizeDynamicProxyGeometry()
++    {
++        for (const auto& [name, desc] : getProxyComponentDescs()) {
++            if (desc.mark_as_unregistered_ || !IsValid(desc.component_) || !IsValid(desc.proxy_component_)) {
++                continue;
++            }
++            if (auto* source = Cast<UPoseableMeshComponent>(desc.component_)) {
++                auto* proxy = CastChecked<UPoseableMeshComponent>(desc.proxy_component_);
++                synchronizePoseableProxy(proxy, source);
++                synchronizeDynamicMaterials(proxy, source, desc.derived_proxy_component_data_);
++                proxy->SetVisibility(shouldRegisterProxyForComponent(source), false);
++            } else if (auto* procedural = Cast<UProceduralMeshComponent>(desc.component_)) {
++                auto* proxy = CastChecked<UProceduralMeshComponent>(desc.proxy_component_);
++                synchronizeProceduralProxy(proxy, procedural, desc.derived_proxy_component_data_);
++                synchronizeDynamicMaterials(proxy, procedural, desc.derived_proxy_component_data_);
++                proxy->SetVisibility(shouldRegisterProxyForComponent(procedural), false);
++            }
++        }
++    }
++
+     void invalidateProxyComponent(MeshProxyComponentData* mesh_proxy_component_data)
+     {
+         SP_ASSERT(mesh_proxy_component_data);
+@@ -253,6 +303,107 @@
+ private:
+     virtual bool shouldProxyComponentBeHiddenInViewport(USceneComponent* component) const = 0;
+     virtual UMaterialInterface* createMaterialForProxyComponentMaterialSlot(uint32_t id, USceneComponent* component, UMaterialInterface* material) = 0;
++
++
++    void configureDynamicProxy(UPrimitiveComponent* proxy, UPrimitiveComponent* source)
++    {
++        proxy->SetVisibility(false, false);
++        proxy->SetHiddenInGame(false, false);
++        proxy->SetVisibleInSceneCaptureOnly(shouldProxyComponentBeHiddenInViewport(source));
++        proxy->SetCastShadow(false);
++        proxy->bCastDynamicShadow = false;
++        proxy->bCastStaticShadow = false;
++        proxy->bAffectDistanceFieldLighting = false;
++        proxy->bAffectDynamicIndirectLighting = false;
++        proxy->SetCanEverAffectNavigation(false);
++        proxy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
++        proxy->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
++        proxy->SetGenerateOverlapEvents(false);
++        proxy->SetComponentTickEnabled(false);
++        proxy->SetBoundsScale(source->BoundsScale);
++    }
++
++    static void synchronizePoseableProxy(UPoseableMeshComponent* proxy, UPoseableMeshComponent* source)
++    {
++        if (proxy->GetSkinnedAsset() != source->GetSkinnedAsset()) {
++            proxy->SetSkinnedAssetAndUpdate(source->GetSkinnedAsset());
++        }
++        proxy->SetBoundsScale(source->BoundsScale);
++        proxy->BoneSpaceTransforms = source->BoneSpaceTransforms;
++        proxy->MarkRefreshTransformDirty();
++        proxy->RefreshBoneTransforms();
++        proxy->InvalidateCachedBounds();
++        proxy->UpdateBounds();
++        proxy->MarkRenderTransformDirty();
++        proxy->MarkRenderDynamicDataDirty();
++    }
++
++    static uint32 sectionHash(const FProcMeshSection& section)
++    {
++        uint32 hash = GetTypeHash(section.bSectionVisible);
++        hash = HashCombine(hash, GetTypeHash(section.ProcVertexBuffer.Num()));
++        for (const auto& vertex : section.ProcVertexBuffer) {
++            hash = HashCombine(hash, GetTypeHash(vertex.Position));
++            hash = HashCombine(hash, GetTypeHash(vertex.Normal));
++            hash = HashCombine(hash, GetTypeHash(vertex.Tangent.TangentX));
++            hash = HashCombine(hash, GetTypeHash(vertex.Tangent.bFlipTangentY));
++            hash = HashCombine(hash, GetTypeHash(vertex.Color));
++            hash = HashCombine(hash, GetTypeHash(vertex.UV0));
++            hash = HashCombine(hash, GetTypeHash(vertex.UV1));
++            hash = HashCombine(hash, GetTypeHash(vertex.UV2));
++            hash = HashCombine(hash, GetTypeHash(vertex.UV3));
++        }
++        hash = HashCombine(hash, GetTypeHash(section.ProcIndexBuffer.Num()));
++        for (uint32 index : section.ProcIndexBuffer) {
++            hash = HashCombine(hash, GetTypeHash(index));
++        }
++        return hash;
++    }
++
++    static void synchronizeProceduralProxy(UProceduralMeshComponent* proxy, UProceduralMeshComponent* source, MeshProxyComponentData* data)
++    {
++        const int32 count = source->GetNumSections();
++        if (proxy->GetNumSections() != count) {
++            proxy->ClearAllMeshSections();
++            data->procedural_section_hashes_.Empty();
++        }
++        const int32 known = data->procedural_section_hashes_.Num();
++        data->procedural_section_hashes_.SetNum(count);
++        for (int32 index = 0; index < count; ++index) {
++            const FProcMeshSection* section = source->GetProcMeshSection(index);
++            if (!section) {
++                continue;
++            }
++            const uint32 hash = sectionHash(*section);
++            if (index >= known || hash != data->procedural_section_hashes_[index]) {
++                FProcMeshSection copy = *section;
++                copy.bEnableCollision = false;
++                proxy->SetProcMeshSection(index, copy);
++                data->procedural_section_hashes_[index] = hash;
++            }
++        }
++        proxy->SetBoundsScale(source->BoundsScale);
++    }
++
++    void synchronizeDynamicMaterials(UMeshComponent* proxy, UMeshComponent* source, MeshProxyComponentData* data)
++    {
++        const int32 count = source->GetNumMaterials();
++        while (data->dynamic_material_ids_.Num() > count) {
++            invalidateMeshProxyGeometryImpl(data->dynamic_material_ids_.Pop());
++        }
++        for (int32 index = 0; index < count; ++index) {
++            if (index >= data->dynamic_material_ids_.Num()) {
++                const uint32 id = registerMeshProxyGeometryImpl(source, source->GetMaterial(index));
++                data->dynamic_material_ids_.Add(id);
++                data->mesh_proxy_geometry_desc_ids_.insert(id);
++                proxy->SetMaterial(index, createMaterialForProxyComponentMaterialSlot(id, source, source->GetMaterial(index)));
++            } else {
++                // Keep the same ID when the source material changes. Identity
++                // belongs to the source component/slot, not the label proxy.
++                id_to_mesh_proxy_geometry_desc_map_.at(data->dynamic_material_ids_[index]).material_ = source->GetMaterial(index);
++            }
++        }
++    }
+ 
+     bool isVisible(USceneComponent* component)
+     {
+@@ -272,7 +423,7 @@
+             if (owner->IsHidden()) {
+                 return false;
+             } else {
+-                return component->IsVisible();
++                return component->IsVisible() && !component->bHiddenInGame;
+             }
+         } else {
+             #if WITH_EDITOR // defined in an auto-generated header
+@@ -310,7 +461,8 @@
+ 
+     bool isCompatibleType(USceneComponent* component)
+     {
+-        static std::set<UClass*> allowed_classes = {UStaticMeshComponent::StaticClass(), USkeletalMeshComponent::StaticClass()};
++        static std::set<UClass*> allowed_classes = {UStaticMeshComponent::StaticClass(), USkeletalMeshComponent::StaticClass(),
++            UPoseableMeshComponent::StaticClass(), UProceduralMeshComponent::StaticClass()};
+         return allowed_classes.contains(component->GetClass());
+     }
+ 
+diff --git a/cpp/unreal_plugins/SpCore/Source/SpCore/SpCore.Build.cs b/cpp/unreal_plugins/SpCore/Source/SpCore/SpCore.Build.cs
+--- a/cpp/unreal_plugins/SpCore/Source/SpCore/SpCore.Build.cs
++++ b/cpp/unreal_plugins/SpCore/Source/SpCore/SpCore.Build.cs
+@@ -11,7 +11,7 @@
+     {
+         SP_LOG_CURRENT_FUNCTION();
+ 
+-        PublicDependencyModuleNames.AddRange(new string[] {});
++        PublicDependencyModuleNames.AddRange(new string[] {"ProceduralMeshComponent"});
+         PrivateDependencyModuleNames.AddRange(new string[] {});
+     }
+ }
+diff --git a/cpp/unreal_plugins/SpCore/SpCore.uplugin b/cpp/unreal_plugins/SpCore/SpCore.uplugin
+--- a/cpp/unreal_plugins/SpCore/SpCore.uplugin
++++ b/cpp/unreal_plugins/SpCore/SpCore.uplugin
+@@ -30,5 +30,8 @@
+                 "SpCore"
+             ]
+         }
++    ],
++    "Plugins": [
++        {"Name": "ProceduralMeshComponent", "Enabled": true}
+     ]
+ }
+diff --git a/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpMeshProxyComponentManager.h b/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpMeshProxyComponentManager.h
+--- a/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpMeshProxyComponentManager.h
++++ b/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpMeshProxyComponentManager.h
+@@ -9,6 +9,8 @@
+ 
+ #include <vector>
+ 
++#include <Components/PoseableMeshComponent.h>
++#include <ProceduralMeshComponent.h>
+ #include <Components/SkeletalMeshComponent.h>
+ #include <Components/StaticMeshComponent.h>
+ #include <Containers/Array.h>
+@@ -97,10 +99,17 @@
+ 
+ public:
+ 
++    ASpMeshProxyComponentManager()
++    {
++        // Synchronize after animation/physics; paused RPC capture can also call Update().
++        PrimaryActorTick.TickGroup = ETickingGroup::TG_PostUpdateWork;
++    }
++
+     // AActor interface
+     void Tick(float delta_time) override
+     {
+         ASpProxyComponentManager::Tick(delta_time);
++        SyncMeshProxyGeometry();
+ 
+         // only need to update these variables for debugging in the editor
+         #if WITH_EDITOR // defined in an auto-generated header
+@@ -109,6 +118,14 @@
+                 MeshProxyGeometryDescs = GetMeshProxyGeometryDescs();
+             }
+         #endif
++    }
++
++    UFUNCTION(BlueprintCallable, Category="SPEAR")
++    void SyncMeshProxyGeometry()
++    {
++        if (IsInitialized() && mesh_proxy_component_manager_) {
++            mesh_proxy_component_manager_->synchronizeDynamicProxyGeometry();
++        }
+     }
+ 
+     // Public interface for Python users
+@@ -275,6 +292,9 @@
+         SP_ASSERT(mesh_proxy_component_manager_);
+         mesh_proxy_component_manager_->requestCreateAndRegisterProxyComponents<UStaticMeshComponent>(actors);
+         mesh_proxy_component_manager_->requestCreateAndRegisterProxyComponents<USkeletalMeshComponent>(actors);
++        mesh_proxy_component_manager_->requestCreateAndRegisterProxyComponents<UPoseableMeshComponent>(actors);
++        mesh_proxy_component_manager_->requestCreateAndRegisterProxyComponents<UProceduralMeshComponent>(actors);
++        mesh_proxy_component_manager_->synchronizeDynamicProxyGeometry();
+     }
+ 
+     void requestUnregisterAndDestroyProxyComponentsForAllTypes(const std::vector<AActor*>& actors) override
+@@ -283,6 +303,8 @@
+         mesh_proxy_component_manager_->requestDecrementAndUnregisterProxyComponents();
+         mesh_proxy_component_manager_->requestUnregisterAndDestroyProxyComponents<UStaticMeshComponent>(actors);
+         mesh_proxy_component_manager_->requestUnregisterAndDestroyProxyComponents<USkeletalMeshComponent>(actors);
++        mesh_proxy_component_manager_->requestUnregisterAndDestroyProxyComponents<UPoseableMeshComponent>(actors);
++        mesh_proxy_component_manager_->requestUnregisterAndDestroyProxyComponents<UProceduralMeshComponent>(actors);
+     }
+ 
+     void unregisterAndDestroyProxyComponentsForAllTypes() override
+diff --git a/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpUnrealTypes.Build.cs b/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpUnrealTypes.Build.cs
+--- a/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpUnrealTypes.Build.cs
++++ b/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpUnrealTypes.Build.cs
+@@ -21,3 +21,3 @@
+ 
+-        PublicDependencyModuleNames.AddRange(new string[] {"MovieRenderPipelineCore", "MovieRenderPipelineRenderPasses", "PCG", "SpCore"});
++        PublicDependencyModuleNames.AddRange(new string[] {"MovieRenderPipelineCore", "MovieRenderPipelineRenderPasses", "PCG", "SpCore", "ProceduralMeshComponent"});
+         PrivateDependencyModuleNames.AddRange(new string[] {});
+diff --git a/cpp/unreal_plugins/SpUnrealTypes/SpUnrealTypes.uplugin b/cpp/unreal_plugins/SpUnrealTypes/SpUnrealTypes.uplugin
+--- a/cpp/unreal_plugins/SpUnrealTypes/SpUnrealTypes.uplugin
++++ b/cpp/unreal_plugins/SpUnrealTypes/SpUnrealTypes.uplugin
+@@ -39,6 +39,10 @@
+     "Plugins":
+     [
+         {
++            "Name": "ProceduralMeshComponent",
++            "Enabled": true
++        },
++        {
+             "Name": "MovieRenderPipeline",
+             "Enabled": true
+         },

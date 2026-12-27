@@ -1,0 +1,18 @@
+diff --git a/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpRHIGlobals.h b/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpRHIGlobals.h
+index d237870f..79464e4b 100644
+--- a/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpRHIGlobals.h
++++ b/cpp/unreal_plugins/SpUnrealTypes/Source/SpUnrealTypes/SpRHIGlobals.h
+@@ -427,6 +427,13 @@ struct FSpRHIGlobals
+ {
+     GENERATED_BODY()
+ 
++    FSpRHIGlobals()
++    {
++        for (FVector2f& Offset : DefaultMSAASampleOffsets) Offset = FVector2f::ZeroVector;
++        for (ESpShaderPlatform& Platform : ShaderPlatformForFeatureLevel) Platform = ESpShaderPlatform::SP_NumPlatforms;
++    }
++
++
+     static constexpr int MaxMSAASampleOffsets = 1 + 2 + 4 + 8 + 16;
+ 
+     /** True if the render hardware has been initialized. */

@@ -1,0 +1,56 @@
+#usda 1.0
+(
+    defaultPrim = "ValidationWorld"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "ValidationWorld"
+{
+    def DomeLight "Sky"
+    {
+        color3f color = (0.72, 0.82, 1.0)
+        float intensity = 900
+    }
+
+    def DistantLight "Sun"
+    {
+        color3f color = (1.0, 0.92, 0.78)
+        float intensity = 1800
+        float angle = 2
+        double3 xformOp:rotateXYZ = (35, -30, -25)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+
+    def Cube "Ground" (
+        prepend apiSchemas = ["PhysicsCollisionAPI"]
+    )
+    {
+        double size = 2
+        color3f[] primvars:displayColor = [(0.18, 0.22, 0.27)]
+        double3 xformOp:scale = (4, 3, 0.05)
+        double3 xformOp:translate = (1.5, 0, -0.05)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cube "StartMarker"
+    {
+        double size = 1
+        color3f[] primvars:displayColor = [(0.1, 0.45, 1.0)]
+        double3 xformOp:scale = (0.08, 0.08, 0.02)
+        double3 xformOp:translate = (0, 0, 0.02)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    def Cylinder "DestinationMarker"
+    {
+        double radius = 0.18
+        double height = 0.04
+        color3f[] primvars:displayColor = [(0.1, 0.95, 0.25)]
+        double3 xformOp:translate = (3, 0, 0.02)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+
+
+}

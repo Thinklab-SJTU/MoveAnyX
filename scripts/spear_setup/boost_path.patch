@@ -1,0 +1,32 @@
+diff --git a/cpp/unreal_plugins/SpModuleRules/Source/SpModuleRules/SpModuleRules.Build.cs b/cpp/unreal_plugins/SpModuleRules/Source/SpModuleRules/SpModuleRules.Build.cs
+index 4c6d3949..1018da33 100644
+--- a/cpp/unreal_plugins/SpModuleRules/Source/SpModuleRules/SpModuleRules.Build.cs
++++ b/cpp/unreal_plugins/SpModuleRules/Source/SpModuleRules/SpModuleRules.Build.cs
+@@ -72,18 +72,20 @@ public class SpModuleRules : ModuleRules
+             //
+             // boost
+             //
++            string boostDir = Environment.GetEnvironmentVariable("SPEAR_BOOST_DIR");
++            if (String.IsNullOrEmpty(boostDir)) boostDir = Path.Combine(thirdPartyDir, "boost");
+ 
+-            PublicIncludePaths.Add(Path.GetFullPath(Path.Combine(thirdPartyDir, "boost")));
++            PublicIncludePaths.Add(Path.GetFullPath(boostDir));
+ 
+             if (readOnlyTargetRules.Platform == UnrealTargetPlatform.Win64) {
+-                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(thirdPartyDir, "boost", "stage", "lib", "libboost_filesystem-vc143-mt-x64-1_90.lib")));
+-                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(thirdPartyDir, "boost", "stage", "lib", "libboost_unit_test_framework-vc143-mt-x64-1_90.lib")));
++                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(boostDir, "stage", "lib", "libboost_filesystem-vc143-mt-x64-1_90.lib")));
++                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(boostDir, "stage", "lib", "libboost_unit_test_framework-vc143-mt-x64-1_90.lib")));
+             } else if (readOnlyTargetRules.Platform == UnrealTargetPlatform.Mac) {
+-                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(thirdPartyDir, "boost", "stage", "lib", "libboost_filesystem.a")));
+-                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(thirdPartyDir, "boost", "stage", "lib", "libboost_unit_test_framework.a")));
++                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(boostDir, "stage", "lib", "libboost_filesystem.a")));
++                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(boostDir, "stage", "lib", "libboost_unit_test_framework.a")));
+             } else if (readOnlyTargetRules.Platform == UnrealTargetPlatform.Linux) {
+-                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(thirdPartyDir, "boost", "stage", "lib", "libboost_filesystem.a")));
+-                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(thirdPartyDir, "boost", "stage", "lib", "libboost_unit_test_framework.a")));
++                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(boostDir, "stage", "lib", "libboost_filesystem.a")));
++                PublicAdditionalLibraries.Add(Path.GetFullPath(Path.Combine(boostDir, "stage", "lib", "libboost_unit_test_framework.a")));
+             } else {
+                 throw new Exception(SP_LOG_GET_PREFIX() + "Unexpected target platform: " + readOnlyTargetRules.Platform);
+             }

@@ -1,0 +1,26 @@
+[package]
+title = "MoveAnyX Isaac G1 Importer"
+description = "Headless Isaac Sim experience for converting the official Unitree G1 URDF"
+version = "1.0.0"
+keywords = ["experience", "isaacsim", "urdf"]
+
+[dependencies]
+"isaacsim.core.api" = {}
+"isaacsim.core.utils" = {}
+"isaacsim.robot.schema" = {}
+"isaacsim.asset.importer.urdf" = {}
+"isaacsim.sensors.camera" = {}
+"omni.physx" = {}
+"omni.physx.tensors" = {}
+"omni.replicator.core" = {}
+
+[settings.app]
+name = "MoveAnyX Isaac G1 Importer"
+version = "1.0.0"
+settings.persistent = false
+vulkan = true
+
+[settings]
+renderer.asyncInit = true
+renderer.gpuEnumeration.glInterop.enabled = false
+foundation.verifyOsVersion.enabled = false

@@ -1,0 +1,94 @@
+{
+  "editor": "../UE_5.8.2/Engine/Binaries/Linux/UnrealEditor",
+  "project": "results/tutorial_ue_project/CityparkWithEgo.uproject",
+  "moveanyx": ".",
+  "level": "/Game/MoveAnyXMinimal/MinimalFloor",
+  "character": "/Script/Engine.Character",
+  "isaac_root": "../isaac-sim-standalone-5.1.0-linux-x86_64",
+  "g1_usd": "results/tutorial_isaac/G1-ready.usda",
+  "bank": "",
+  "terrain_map": "<UE level with stairs and vault obstacle>",
+  "registration": "../MoveAnyX-Asset-Folders/ue/MoveAnyX-SampleAssets/resources/registration",
+  "solver": "../HOI-Retarget",
+  "blender": "../blender-4.5.12-linux-x64/blender",
+  "addons": "../blender-addons",
+  "models": "../MoveAnyX-Asset-Folders/external-models",
+  "resources": "../MoveAnyX-Asset-Folders/motion-sources/resources",
+  "animations": {
+    "walk_forward": "/Game/MoveAnyXMinimal/g1/Clips/walk.walk",
+    "motion_walk_forward": "/Game/MoveAnyXMinimal/g1/Clips/walk.walk"
+  },
+  "model": "../MoveAnyX-Asset-Folders/external-models/smplx/SMPLX_NEUTRAL.npz",
+  "box": "../MoveAnyX-Asset-Folders/motion-sources/resources/HiPHI/object_meshes/Box_H_1.obj",
+  "carry": "results/Carry_0162/replay_path.txt",
+  "ue_replay_binding": {
+    "importer": "Plugins/MoveAnyX/Tools/import_hoi_retarget_to_ue.py",
+    "destination": "/Game/WalkAnywhereRuntime/HiPHI/tutorial",
+    "source_template": "Support/G1Retarget/smplx_ue_bind_pose.json",
+    "target_rig": "Support/G1Retarget/g1/g1_mocap_29dof.xml",
+    "target_local_reference": "Support/G1Retarget/g1_reference_local_rotations.json",
+    "source": {
+      "embodiment": "smplx",
+      "mesh": "/Game/SMPL_ACTIONS/SMPL_walk_001.SMPL_walk_001",
+      "pelvis_calibration_mount": "smplx:third_person",
+      "use_legacy_adapter": true,
+      "import_options": {
+        "skip_missing_bones": false,
+        "rotation_basis": "smplx_blender_to_ue",
+        "translation_scale": 0.01
+      }
+    },
+    "target": {
+      "embodiment": "g1",
+      "mesh": "/Game/WalkAnywhereWorlds/G1Skeletal/SK_G1_29DoF.SK_G1_29DoF",
+      "use_legacy_adapter": true,
+      "import_options": {
+        "skip_missing_bones": true,
+        "rotation_basis": "identity",
+        "translation_scale": 0.01
+      }
+    }
+  },
+  "backend": "spear",
+  "isaac_level": "../MoveAnyX-Asset-Folders/isaac/MoveAnyX-G1-Assets/WalkScene.usda",
+  "embodiment": "g1",
+  "isaac_humanoid": {
+    "robot": "unitree_g1_29dof",
+    "usd_path": "results/tutorial_isaac/G1-ready.usda",
+    "animation_assets": {
+      "walk_forward": "results/tutorial_walk/g1_walk_forward.npz"
+    }
+  },
+  "start": [
+    -350,
+    -250,
+    0
+  ],
+  "waypoints": [
+    [
+      -80,
+      -250,
+      0
+    ],
+    [
+      -80,
+      -95,
+      0
+    ]
+  ],
+  "motion_source": "../MoveAnyX-Asset-Folders/motion-sources/resources/Motions/AMASS/C5_-_walk_to_run_stageii.npz",
+  "source_format": "amass-npz",
+  "source_options": {},
+  "action": "clip",
+  "canonical_motion": "results/sources/amass/canonical.npz",
+  "retarget_robot": "unitree_g1",
+  "retarget_profile": {
+    "robot_xml": "../MoveAnyX-Asset-Folders/ue/MoveAnyX-SampleAssets/resources/registration/models/g1/robot.xml",
+    "ik_profile": "../MoveAnyX-Asset-Folders/ue/MoveAnyX-SampleAssets/resources/registration/models/g1/ik.json"
+  },
+  "gmr_root": "../GMR",
+  "spear_humanoid": {
+    "skeletal_mesh_path": "/Game/WalkAnywhereWorlds/G1Skeletal/SK_G1_29DoF.SK_G1_29DoF"
+  },
+  "ue_resources": "../MoveAnyX-Asset-Folders/ue/MoveAnyX-SampleAssets/resources"
+}
